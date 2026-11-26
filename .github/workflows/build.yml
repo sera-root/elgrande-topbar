@@ -1,0 +1,79 @@
+name: Build
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  macos:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-latest
+            arch: AppleSilicon
+          - runner: macos-15-intel
+            arch: Intel
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements_mac.txt pyinstaller
+
+      - name: Build app
+        run: |
+          pyinstaller --windowed --name ElgrandeTopBar topbar_mac.py
+          plutil -insert NSAppleEventsUsageDescription -string "Zeigt und steuert die aktuelle Musik." dist/ElgrandeTopBar.app/Contents/Info.plist
+          codesign --force --deep -s - dist/ElgrandeTopBar.app
+          ditto -c -k --keepParent dist/ElgrandeTopBar.app ElgrandeTopBar-macOS-${{ matrix.arch }}.zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ElgrandeTopBar-macOS-${{ matrix.arch }}
+          path: ElgrandeTopBar-macOS-${{ matrix.arch }}.zip
+
+      - name: Attach to release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: ElgrandeTopBar-macOS-${{ matrix.arch }}.zip
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pyinstaller
+
+      - name: Build exe
+        run: pyinstaller --onefile --windowed --name ElgrandeTopBar --collect-all winrt topbar.py
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ElgrandeTopBar-Windows
+          path: dist/ElgrandeTopBar.exe
+
+      - name: Attach to release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/ElgrandeTopBar.exe
