@@ -40,6 +40,23 @@ python topbar.py
 
 On first launch you'll create a local account.
 
+## macOS
+
+There's a separate macOS version: `topbar_mac.py`.
+
+```bash
+git clone https://github.com/sera-root/elgrande-topbar.git
+cd elgrande-topbar
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements_mac.txt
+python topbar_mac.py
+```
+
+- Music info works with **Spotify** and **Apple Music**. On first launch macOS asks for permission to control these apps. Click **OK**.
+- "Lock screen" needs Accessibility access: *System Settings → Privacy & Security → Accessibility*.
+- The bar sits just below the macOS menu bar. Blur is Windows-only.
+
 ## Usage
 
 | Action | How |

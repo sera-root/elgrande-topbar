@@ -41,6 +41,23 @@ python topbar.py
 
 Beim ersten Start legst du ein lokales Konto an.
 
+## macOS
+
+Für den Mac gibt es eine eigene Version: `topbar_mac.py`.
+
+```bash
+git clone https://github.com/sera-root/elgrande-topbar.git
+cd elgrande-topbar
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements_mac.txt
+python topbar_mac.py
+```
+
+- Die Musik-Anzeige funktioniert mit **Spotify** und **Apple Music**. Beim ersten Start fragt macOS, ob die Top-Bar diese Apps steuern darf. Klick auf **OK**.
+- Für „Sperren“ braucht die App Zugriff auf die Bedienungshilfen: *Systemeinstellungen → Datenschutz & Sicherheit → Bedienungshilfen*.
+- Die Leiste sitzt direkt unter der macOS-Menüleiste. Blur gibt es nur unter Windows.
+
 ## Bedienung
 
 | Aktion | So geht's |
